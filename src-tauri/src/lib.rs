@@ -11,7 +11,7 @@ mod state_version;
 use admin::AdminServer;
 use database::{AppSettings, Database};
 use proxy::ProxyServer;
-use services::{channel_service, pool_service};
+use services::{channel_service, pool_service, model_test_service::SchedulerState};
 use runtime_mode::{ModeSource, RuntimeMode};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -45,6 +45,8 @@ pub struct AppState {
     pub translation_relay: Arc<tokio::sync::RwLock<Option<TranslationRelayPayload>>>,
     pub failure_counts: Arc<tokio::sync::RwLock<std::collections::HashMap<String, u32>>>,
     pub runtime_mode: RuntimeMode,
+    // [CUSTOM] auto-test scheduler state
+    pub scheduler_state: Arc<SchedulerState>,
 }
 
 pub(crate) const TRAY_ID: &str = "api-switch-tray";
@@ -123,7 +125,8 @@ pub fn run() {
                 tokio::sync::RwLock::new(std::collections::HashMap::new()),
             ),
             runtime_mode,
-        };
+        scheduler_state: Arc::new(SchedulerState::new()),
+                };
             app.manage(state);
 
             // Auto-start proxy if proxy_enabled is set
@@ -300,6 +303,11 @@ Some(handle.clone()),
         commands::admin_cmd::get_admin_status,
         commands::translation::translate_and_relay,
         commands::translation::get_translation_relay,
+            // [CUSTOM] auto-test commands
+            commands::model_test_cmd::run_model_test,
+            commands::model_test_cmd::get_model_test_records,
+            commands::model_test_cmd::start_auto_test_scheduler,
+            commands::model_test_cmd::stop_auto_test_scheduler,
     ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
@@ -497,6 +505,7 @@ fn run_headless() {
             translation_relay: Arc::new(RwLock::new(None)),
             failure_counts: Arc::new(RwLock::new(HashMap::new())),
             runtime_mode: RuntimeMode::Standalone,
+        scheduler_state: Arc::new(SchedulerState::new()),
         };
 
         // 启动转发（app_handle = None）

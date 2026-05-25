@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { DEFAULT_SETTINGS, type AppSettings, type ProxyStatus } from "@/types";
+import { startAutoTestScheduler, stopAutoTestScheduler } from "@/lib/api";
 
 export interface SettingsEditorProps {
   settings?: AppSettings | null;
@@ -38,6 +39,8 @@ export function SettingsEditor({
   const [editTimeout, setEditTimeout] = useState(s.proxy_connect_timeout_secs);
   const [editDisableCodes, setEditDisableCodes] = useState(s.circuit_disable_codes);
   const [editAdminPort, setEditAdminPort] = useState(s.web_admin_port);
+  const [editAutoTestCron, setEditAutoTestCron] = useState(s.auto_test_cron);
+  const [editAutoTestFailureDays, setEditAutoTestFailureDays] = useState(s.auto_test_failure_days);
   const usernameEditing = useRef(false);
   const passwordEditing = useRef(false);
   const portEditing = useRef(false);
@@ -45,6 +48,8 @@ export function SettingsEditor({
   const timeoutEditing = useRef(false);
   const disableCodesEditing = useRef(false);
   const adminPortEditing = useRef(false);
+  const autoTestCronEditing = useRef(false);
+  const autoTestFailureDaysEditing = useRef(false);
 
   // Sync from props when not actively editing
   useEffect(() => {
@@ -56,6 +61,12 @@ export function SettingsEditor({
       setEditPassword(s.web_admin_password);
     }
   }, [s.web_admin_password]);
+  useEffect(() => {
+    if (!autoTestCronEditing.current) setEditAutoTestCron(s.auto_test_cron);
+  }, [s.auto_test_cron]);
+  useEffect(() => {
+    if (!autoTestFailureDaysEditing.current) setEditAutoTestFailureDays(s.auto_test_failure_days);
+  }, [s.auto_test_failure_days]);
 
   return (
     <div className="space-y-6">
@@ -294,6 +305,69 @@ export function SettingsEditor({
           )}
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{t("settings.autoTest.title")}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <Label>{t("settings.autoTest.enabled")}</Label>
+              <p className="text-xs text-muted-foreground">{t("settings.autoTest.enabledDesc")}</p>
+            </div>
+            <Switch
+              checked={s.auto_test_enabled}
+              onCheckedChange={(value) => {
+                onChange("auto_test_enabled", value);
+                if (value) {
+                  startAutoTestScheduler().catch(() => {});
+                } else {
+                  stopAutoTestScheduler().catch(() => {});
+                }
+              }}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>{t("settings.autoTest.cron")}</Label>
+            <Input
+              value={editAutoTestCron}
+              onFocus={() => { autoTestCronEditing.current = true; }}
+              onChange={(event) => setEditAutoTestCron(event.target.value)}
+              onBlur={() => {
+                autoTestCronEditing.current = false;
+                onChange("auto_test_cron", editAutoTestCron);
+              }}
+            />
+            <p className="text-xs text-muted-foreground">{t("settings.autoTest.cronDesc")}</p>
+          </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <Label>{t("settings.autoTest.failureDays")}</Label>
+              <p className="text-xs text-muted-foreground">{t("settings.autoTest.failureDaysDesc")}</p>
+            </div>
+            <Input
+              type="number"
+              min={1}
+              max={90}
+              className="w-32"
+              value={editAutoTestFailureDays}
+              onFocus={() => { autoTestFailureDaysEditing.current = true; }}
+              onChange={(event) => setEditAutoTestFailureDays(Math.min(90, Math.max(1, parseInt(event.target.value) || 7)))}
+              onBlur={() => {
+                autoTestFailureDaysEditing.current = false;
+                onChange("auto_test_failure_days", editAutoTestFailureDays);
+              }}
+            />
+          </div>
+          {s.auto_test_enabled && (
+            <div className="text-sm text-muted-foreground">
+              {t("settings.autoTest.running")}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
     </div>
   );
 }

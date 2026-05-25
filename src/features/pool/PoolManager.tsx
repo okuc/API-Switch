@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { GripVertical, Plus, MessageSquare, RefreshCw, XCircle, X, Trash2, Check, ChevronsUpDown, Tag } from "lucide-react";
+import { GripVertical, Plus, MessageSquare, RefreshCw, XCircle, X, Trash2, Check, ChevronsUpDown, Tag, Activity } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -25,9 +25,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useApiAdapter } from "@/lib/useApiAdapter";
 import { useTauriEvent } from "@/lib/useTauriEvent";
 import { useEvent } from "@/lib/events";
-import { type ApiEntry, type Channel, type PaginatedResult } from "@/types";
+import { type ApiEntry, type Channel, type PaginatedResult, type ModelTestRecord } from "@/types";
 import { cn, formatResponseMs, parseResponseMs } from "@/lib/utils";
 import { TestChatDialog } from "@/components/proxy/TestChatDialog";
+import { runModelTest, getModelTestRecords } from "@/lib/api";
 import { getCatalogModel, getCatalogModelExact, getCatalogProviderLogo, formatTokenCount } from "@/lib/modelsCatalog";
 import {
   DndContext,
@@ -221,18 +222,112 @@ function formatCooldownRemaining(cooldownUntil: number | null | undefined) {
   return `${Math.ceil(remaining / 60)}m`;
 }
 
-function GroupSelector({
-  value,
-  groups,
-  onChange,
-}: {
+function ModelTestHistoryDialog({ open, onOpenChange, entryId }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  entryId: string | null;
+}) {
+  const { t } = useTranslation();
+  const [records, setRecords] = useState<ModelTestRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [testing, setTesting] = useState(false);
+
+  const fetchRecords = async () => {
+    if (!entryId) return;
+    try {
+      const data = await getModelTestRecords(entryId);
+      setRecords(data);
+    } catch (err) {
+      toast.error(`获取记录失败: ${err}`);
+    }
+  };
+
+  useEffect(() => {
+    if (open && entryId) {
+      fetchRecords();
+    }
+  }, [open, entryId]);
+
+  const handleRunTest = async () => {
+    if (!entryId) return;
+    setTesting(true);
+    try {
+      const result = await runModelTest(entryId);
+      if (result.success) {
+        toast.success(t("apiPool.modelTest.success"));
+      } else {
+        toast.error(`${t("apiPool.modelTest.failed")}: ${result.error_message}`);
+      }
+      await fetchRecords();
+    } catch (err) {
+      toast.error(`测试触发失败: ${err}`);
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{t("apiPool.modelTest.title")}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <Button size="sm" onClick={handleRunTest} disabled={testing}>
+              {testing ? (
+                <><RefreshCw className="mr-2 h-3 w-3 animate-spin" /> {t("apiPool.modelTest.running")}</>
+              ) : (
+                t("apiPool.modelTest.run")
+              )}
+            </Button>
+          </div>
+          <div className="rounded-md border overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-muted text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2 text-left font-medium">{t("apiPool.modelTest.date")}</th>
+                  <th className="px-4 py-2 text-center font-medium">状态</th>
+                  <th className="px-4 py-2 text-right font-medium">耗时</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {records.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">{t("apiPool.modelTest.noRecords")}</td>
+                  </tr>
+                ) : (
+                  records.map((r) => (
+                    <tr key={r.id} className="hover:bg-muted/50">
+                      <td className="px-4 py-2 whitespace-nowrap">{r.test_date}</td>
+                      <td className="px-4 py-2 text-center">
+                        <span className={cn("px-2 py-0.5 rounded-full text-[10px]", r.success ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400")}>
+                          {r.success ? t("apiPool.modelTest.success") : t("apiPool.modelTest.failed")}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2 text-right font-mono">
+                        {r.success ? `${r.latency_ms}ms` : <span className="text-red-500" title={r.error_message}>⚠</span>}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function GroupSelector({ value, groups, onChange }: {
   value: string;
   groups: string[];
-  onChange: (group: string) => void;
+  onChange: (value: string) => void;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState("");
+    const [draft, setDraft] = useState("");
 
   const options = useMemo(() => {
     const merged = new Set(["auto", ...groups, value || "auto"]);
@@ -317,6 +412,8 @@ function CardBody({
   catalogFeatures,
   modelMetaZh,
   modelMetaEn,
+  onOpenChat,
+  onOpenModelTest,
 }: {
   entry: ApiEntry;
   onTest: (entry: ApiEntry) => void;
@@ -334,6 +431,8 @@ function CardBody({
   catalogFeatures: string[];
   modelMetaZh?: string;
   modelMetaEn?: string;
+  onOpenChat: (entry: ApiEntry) => void;
+  onOpenModelTest: (entryId: string) => void;
 }) {
   const { t } = useTranslation();
   const cooldownRemaining = formatCooldownRemaining(entry.cooldown_until);
@@ -375,8 +474,11 @@ function CardBody({
             {groups && onGroupChange ? (
               <GroupSelector value={entry.group_name || "auto"} groups={groups} onChange={(group) => onGroupChange(entry, group)} />
             ) : null}
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground touch-none" onClick={() => onTest(entry)}>
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground touch-none" onClick={() => onOpenChat(entry)}>
               <MessageSquare className="h-4 w-4" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground touch-none" onClick={() => onOpenModelTest(entry.id)} title={t("apiPool.modelTest.title")}>
+              <Activity className="h-4 w-4" />
             </Button>
             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-red-500 touch-none" onClick={(e) => { e.stopPropagation(); onDelete(entry, { shiftKey: e.shiftKey }); }}>
               <Trash2 className="h-4 w-4" />
@@ -408,6 +510,8 @@ function SortablePoolEntryCard(props: {
   catalogFeatures: string[];
   modelMetaZh?: string;
   modelMetaEn?: string;
+  onOpenChat: (entry: ApiEntry) => void;
+  onOpenModelTest: (entryId: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: props.entry.id });
   const style = { transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 10 : undefined, opacity: isDragging ? 0.8 : undefined };
@@ -440,6 +544,8 @@ function PoolEntryCard(props: {
   catalogFeatures: string[];
   modelMetaZh?: string;
   modelMetaEn?: string;
+  onOpenChat: (entry: ApiEntry) => void;
+  onOpenModelTest: (entryId: string) => void;
 }) {
   return (
     <Card className={cn("transition-opacity", !props.entry.enabled && "opacity-60")}>
@@ -535,6 +641,8 @@ export function PoolManager() {
   const [filterChannel, setFilterChannel] = useState<string>("all");
   const [showAdd, setShowAdd] = useState(false);
   const [testEntry, setTestEntry] = useState<ApiEntry | null>(null);
+  const [modelTestDialogEntry, setModelTestDialogEntry] = useState<string | null>(null);
+
   const [testingEntryIds, setTestingEntryIds] = useState<Set<string>>(new Set());
   const [testResults, setTestResults] = useState<Record<string, string>>({});
   const [testErrorDetails, setTestErrorDetails] = useState<Record<string, string>>({});
@@ -871,7 +979,7 @@ const handleToggleIntent = useCallback(async (entry: ApiEntry, enabled: boolean,
                   <div className="flex flex-col gap-3">
                     {filteredEntries.map((entry) => {
                       const meta = getEntryDisplayMeta(entry, catalogMap);
-                      return <SortablePoolEntryCard key={entry.id} entry={entry} onTest={setTestEntry} onDelete={(entry, opts) => { setDeleteDialog({ entry, channelMode: !!opts?.shiftKey }); }} onToggleIntent={handleToggleIntent} onGroupChange={handleGroupChange} groups={groups} testingEntryIds={testingEntryIds} testResult={testResults[entry.id]} testErrorDetail={testErrorDetails[entry.id]} catalogLogo={meta.logo} catalogReleaseDate={meta.releaseDate} catalogContext={meta.context} catalogOutput={meta.output} catalogFeatures={meta.features} modelMetaZh={meta.modelMetaZh} modelMetaEn={meta.modelMetaEn} />;
+                      return <SortablePoolEntryCard key={entry.id} entry={entry} onTest={setTestEntry} onDelete={(entry, opts) => { setDeleteDialog({ entry, channelMode: !!opts?.shiftKey }); }} onToggleIntent={handleToggleIntent} onGroupChange={handleGroupChange} groups={groups} testingEntryIds={testingEntryIds} testResult={testResults[entry.id]} testErrorDetail={testErrorDetails[entry.id]} catalogLogo={meta.logo} catalogReleaseDate={meta.releaseDate} catalogContext={meta.context} catalogOutput={meta.output} catalogFeatures={meta.features} modelMetaZh={meta.modelMetaZh} modelMetaEn={meta.modelMetaEn} onOpenChat={setTestEntry} onOpenModelTest={setModelTestDialogEntry} />;
                     })}
                     {/* 无限滚动 sentinel */}
                     <div ref={sentinelRef} className="h-4" />
@@ -887,7 +995,7 @@ const handleToggleIntent = useCallback(async (entry: ApiEntry, enabled: boolean,
               <div className="flex flex-col gap-3">
                 {filteredEntries.map((entry) => {
                   const meta = getEntryDisplayMeta(entry, catalogMap);
-                  return <PoolEntryCard key={entry.id} entry={entry} onTest={setTestEntry} onDelete={(entry, opts) => { setDeleteDialog({ entry, channelMode: !!opts?.shiftKey }); }} onToggleIntent={handleToggleIntent} onGroupChange={handleGroupChange} groups={groups} testingEntryIds={testingEntryIds} testResult={testResults[entry.id]} testErrorDetail={testErrorDetails[entry.id]} catalogLogo={meta.logo} catalogReleaseDate={meta.releaseDate} catalogContext={meta.context} catalogOutput={meta.output} catalogFeatures={meta.features} modelMetaZh={meta.modelMetaZh} modelMetaEn={meta.modelMetaEn} />;
+                  return <PoolEntryCard key={entry.id} entry={entry} onTest={setTestEntry} onDelete={(entry, opts) => { setDeleteDialog({ entry, channelMode: !!opts?.shiftKey }); }} onToggleIntent={handleToggleIntent} onGroupChange={handleGroupChange} groups={groups} testingEntryIds={testingEntryIds} testResult={testResults[entry.id]} testErrorDetail={testErrorDetails[entry.id]} catalogLogo={meta.logo} catalogReleaseDate={meta.releaseDate} catalogContext={meta.context} catalogOutput={meta.output} catalogFeatures={meta.features} modelMetaZh={meta.modelMetaZh} modelMetaEn={meta.modelMetaEn} onOpenChat={setTestEntry} onOpenModelTest={setModelTestDialogEntry} />;
                 })}
                 <div ref={sentinelRef} className="h-4" />
                 {isFetchingNextPage && (
@@ -902,6 +1010,7 @@ const handleToggleIntent = useCallback(async (entry: ApiEntry, enabled: boolean,
       </Card>
       <AddApiDialog open={showAdd} onOpenChange={setShowAdd} channels={channels || []} channelsLoading={channelsLoading} adapter={adapter} />
       <TestChatDialog open={!!testEntry} onOpenChange={(v) => !v && setTestEntry(null)} entry={testEntry} />
+      <ModelTestHistoryDialog open={!!modelTestDialogEntry} onOpenChange={(v) => !v && setModelTestDialogEntry(null)} entryId={modelTestDialogEntry} />
       <Dialog open={!!deleteDialog} onOpenChange={(v) => { if (!v) setDeleteDialog(null); }}>
         <DialogContent>
           {deleteDialog?.channelMode ? (

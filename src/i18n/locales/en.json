@@ -37,9 +37,9 @@
     "cooldownRemaining": "Cooling down, {{time}} remaining",
     "channel": "Channel",
     "model": "Model",
-"selectChannel": "Select Channel",
-"selectModel": "Select Model",
-"noEnabledChannels": "No enabled channels available",
+    "selectChannel": "Select Channel",
+    "selectModel": "Select Model",
+    "noEnabledChannels": "No enabled channels available",
     "modelPlaceholder": "Enter model name, e.g. gpt-4o, claude-3.5-sonnet",
     "displayName": "Display Name",
     "displayNamePlaceholder": "Leave empty to use model name",
@@ -85,6 +85,19 @@
       "title": "Test Chat",
       "placeholder": "Enter a message to start testing...",
       "inputPlaceholder": "Enter message... (Enter to send)"
+    },
+    "modelTest": {
+      "title": "Model Test History",
+      "run": "Run Test Now",
+      "running": "Testing...",
+      "success": "Success",
+      "failed": "Failed",
+      "latency": "Latency: {{ms}}ms",
+      "error": "Error: {{msg}}",
+      "date": "Test Date",
+      "status": "Status",
+      "duration": "Latency",
+      "noRecords": "No test records found"
     },
     "created": "Created",
     "validation": {
@@ -146,7 +159,7 @@
       "placeholder": "model1, model2",
       "saveFailed": "Failed to select models"
     },
-"editor": {
+    "editor": {
       "title": "Add Channel",
       "editTitle": "Edit Channel",
       "channelName": "Channel Name",
@@ -451,6 +464,18 @@
     "guide": {
       "title": "Usage Guide",
       "link": "View usage guide and configurations"
+    },
+    "autoTest": {
+      "title": "Auto Test",
+      "enabled": "Enable Auto Testing",
+      "enabledDesc": "Automatically test all models on a schedule and disable failing ones",
+      "cron": "Test Schedule (Cron)",
+      "cronDesc": "Cron expression for test schedule (e.g. 0 */6 * * * = every 6 hours)",
+      "failureDays": "Failure Threshold (Days)",
+      "failureDaysDesc": "Disable models that fail for this many consecutive days",
+      "running": "Scheduler Running",
+      "start": "Start Scheduler",
+      "stop": "Stop Scheduler"
     }
   },
   "common": {

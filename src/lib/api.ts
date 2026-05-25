@@ -1,3 +1,4 @@
+// [CUSTOM] model test API functions added
 import { invoke } from "@tauri-apps/api/core";
 import type {
     Channel,
@@ -278,4 +279,42 @@ export async function translateAndRelay(request: TranslationRelayRequest): Promi
 
 export async function getLatestTranslation(): Promise<TranslationRelayPayload | null> {
     return invoke("get_translation_relay");
+}
+
+
+// --- Model Test (Custom Feature) ---
+
+export interface ModelTestResult {
+  success: boolean;
+  latency_ms: number;
+  error_message: string | null;
+}
+
+export interface ModelTestRecord {
+  id: number;
+  entry_id: string;
+  channel_id: string;
+  model: string;
+  group_name: string;
+  success: boolean;
+  latency_ms: number;
+  error_message: string;
+  test_date: string;
+  created_at: number;
+}
+
+export async function runModelTest(entryId: string): Promise<ModelTestResult> {
+  return invoke("run_model_test", { entryId });
+}
+
+export async function getModelTestRecords(entryId: string, limit?: number): Promise<ModelTestRecord[]> {
+  return invoke("get_model_test_records", { entryId, limit });
+}
+
+export async function startAutoTestScheduler(): Promise<void> {
+  return invoke("start_auto_test_scheduler");
+}
+
+export async function stopAutoTestScheduler(): Promise<void> {
+  return invoke("stop_auto_test_scheduler");
 }

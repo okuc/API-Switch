@@ -45,6 +45,17 @@ impl Database {
         })
     }
 
+    /// Open an in-memory database for testing purposes.
+    pub fn open_in_memory() -> Result<Self, AppError> {
+        let conn = Connection::open_in_memory()
+            .map_err(|e| AppError::Database(format!("Failed to open in-memory db: {e}")))?;
+        conn.execute_batch("PRAGMA foreign_keys=ON;")
+            .map_err(|e| AppError::Database(format!("Failed to set pragmas: {e}")))?;
+        Ok(Self {
+            conn: Mutex::new(conn),
+        })
+    }
+
     /// Create all tables
     pub fn create_tables(&self) -> Result<(), AppError> {
         let conn = lock_conn!(self.conn);
