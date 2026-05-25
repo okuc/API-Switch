@@ -1,131 +1,110 @@
-# API Switch
+# MY API Switch
 
-> Personal AI API Management & Forwarding Hub
+> 个人 AI API 管理与转发中心
 
-Manage multiple AI API providers through a single endpoint with automatic failover — never go down.
+**感谢原作者 [wang1970](https://github.com/wang1970/API-Switch) 的开源项目，本软件基于其工作进行二次开发。**
 
----
-
-## ✨ Features
-
-| Feature | Description |
-|---------|-------------|
-| **Multi-Provider Routing** | One endpoint for multiple AI providers, auto-match or manually specify models |
-| **Never Goes Down** | Set model to `auto` for optimal channel matching; auto-cooldown on failure and switch to next available |
-| **One-Click Speed Test** | Test all channels & models sequentially — green response time for success, red ✗ for failure |
-| **Smart Circuit Breaker** | Auto-disable unrecoverable models (401/403/410), cooldown skips failed models, auto-recover on success |
-| **Auto Channel Calibration** | One-click model fetch with auto API type detection, Base URL correction, relay station model discovery |
-| **Smart Model Pre-selection** | Auto-select models released within 6 months + existing models; new entries enabled by default |
-| **System Tray** | Right-click tray icon to reprioritize top AUTO-group entries without opening the main window |
-| **Bilingual** | UI and user guide support Chinese/English |
-| **Portable** | Single EXE file, data stored alongside the executable, copy and run anywhere |
+管理多个 AI API 渠道，统一入口，自动故障转移，永不宕机。
 
 ---
 
-## 🚀 Quick Start
+## ✨ 核心功能
 
-1. Download from [Releases](https://github.com/wang1970/API-Switch/releases)
-2. Run — database is auto-created in the same directory
-3. Go to **Channels** to add API providers, fetch and select models
-4. Go to **API Management** to view and enable models
-5. Point your client's API base URL to `http://127.0.0.1:9090`, set model to `auto` or any specific name
+| 功能 | 说明 |
+|------|------|
+| **多渠道路由** | 一个入口访问多个 AI 服务商，按模型自动匹配或手动指定 |
+| **永不宕机** | 模型设置为 `auto`，自动匹配最优渠道；失败自动冷却并切换到下一个可用渠道 |
+| **一键测速** | 渠道 & 模型逐个测速，成功显示绿色响应时间，失败显示红色 ✗ |
+| **熔断优化** | 自动禁用不可恢复模型（401/403/410），冷却中的模型不参与路由 |
+| **渠道自动校对** | 添加渠道时一键拉取模型，自动检测 API 类型、校对 Base URL |
+| **智能模型预选** | 拉取模型后自动选中 6 个月内新模型 + 已有模型 |
+| **模型分组** | 自动将模型分为 auto/code/fast/other 四类，支持手动调整 |
+| **自动测试** | 定时自动测试所有模型，记录测试历史，支持失败自动清理 |
+| **托盘快捷切换** | 右键系统托盘图标，直接选择模型发起对话 |
+| **中英双语** | 界面和用户指南支持中英文切换 |
+| **绿色便携** | 单文件 EXE，数据存储在同目录，复制即用 |
 
-### Client Setup
+---
+
+## 🚀 快速开始
+
+1. 从 [Releases](https://github.com/okuc/API-Switch/releases) 下载对应平台版本
+2. 运行 — 数据库自动创建在同目录下
+3. 进入 **渠道管理** 添加 API 渠道，拉取并选择模型
+4. 进入 **API 管理** 查看和启用模型
+5. 将客户端 API 地址指向 `http://127.0.0.1:9090`，模型名设为 `auto` 或指定模型名
+
+### 客户端配置
 
 ```
 API Base URL: http://127.0.0.1:9090
-API Key: anything (enforce validation in Settings if needed)
-Model: auto (smart match) or any specific model name
+API Key: 任意（可在设置中开启强制验证）
+Model: auto（智能匹配）或指定模型名
 ```
 
-### Routing Rules
+---
 
-| Mode | Behavior |
-|------|----------|
-| `model: auto` | Automatically select from enabled, non-cooled AUTO-group entries by priority |
-| `model: coding` | First try case-insensitive group exact match, then model-name fuzzy match, then fall back to the AUTO group |
-| Tray right-click | Reprioritize existing AUTO-group entries only; it does not switch groups |
+## 📦 下载
+
+| 平台 | 文件 |
+|------|------|
+| Windows x64 | `my-api-switch-*-windows-x64.exe` |
+
+访问 [Releases](https://github.com/okuc/API-Switch/releases) 获取最新版本。
 
 ---
 
-## 📦 Downloads
+## 🔧 支持的 API 类型
 
-| Platform | File |
-|----------|------|
-| Windows x64 | `api-switch-*-windows-x64.exe` |
-| macOS Intel | `api-switch-*-macos-x64` |
-| macOS Apple Silicon | `api-switch-*-macos-arm64` |
-| Linux x64 | `api-switch-*-linux-x64` |
-
-Visit [Releases](https://github.com/wang1970/API-Switch/releases) for the latest version.
-
----
-
-## 🔧 Supported Providers
-
-| Type | Auth Method | Description |
-|------|-------------|-------------|
-| OpenAI | Bearer Token | Standard OpenAI API |
-| Anthropic | x-api-key | Claude series models, full format conversion |
-| Google Gemini | Query Parameter | OpenAI-compatible endpoint |
-| Azure OpenAI | api-key Header | Deployment name routing |
-| Custom | Bearer Token | Any OpenAI-compatible third-party service (CODING PLAN, SiliconFlow, etc.) |
-
-### CODING PLAN / Relay Stations
-
-Relay stations (like CODING PLAN) often don't expose a standard `/models` endpoint. API Switch supports these via:
-
-1. Set API type to **Custom**, enter the base URL and API key
-2. Click **Fetch Models** — auto-detection tries multiple protocols and paths as fallback
-3. If the model list API is unavailable, go to **API Management** → **Add Model** to manually enter model names
-4. Built-in model catalog (`models.json`) auto-displays release date, capabilities, context length for any model name
+| 类型 | 认证方式 | 说明 |
+|------|---------|------|
+| OpenAI | Bearer Token | 标准 OpenAI API |
+| Anthropic | x-api-key | Claude 系列模型，完整格式转换 |
+| Google Gemini | Query Parameter | OpenAI 兼容端点 |
+| Azure OpenAI | api-key Header | Deployment 名称路由 |
+| Custom | Bearer Token | 任何 OpenAI 兼容的第三方服务 |
 
 ---
 
-## 🛡️ Fault Tolerance
+## 🛡️ 容错机制
 
-- **Model Cooldown** — Any upstream failure triggers 300s cooldown; cooled models are skipped in routing
-- **Auto Recovery** — Successful request automatically clears cooldown state
-- **Auto Disable** — Auto-disable entries on 401/403/410 status codes (configurable in Settings)
-- **Failover** — Automatically try the next available channel; returns 502 if all fail
-- **User Controls Are Sacred** — `enabled` toggle is only controlled by the user; the system never auto-enables
-
----
-
-## 📖 User Guide
-
-- [English Guide](GUIDE.md)
-- [中文指南](GUIDE_CN.md)
+- **模型冷却** — 任意上游失败自动冷却 300s，冷却中的模型不参与路由
+- **自动恢复** — 请求成功后自动清除冷却状态
+- **自动禁用** — 收到 401/403/410 等状态码时自动关闭不可恢复的模型
+- **故障转移** — 自动尝试下一个可用渠道，全部失败返回 502
+- **自动清理** — 连续测试失败自动禁用/删除无效条目
 
 ---
 
-## ⚙️ Configuration
+## 🆕 v1.0.0 新增功能
 
-Proxy listens on port `9090` by default, configurable in **Settings → Proxy**.
-
-Cooldown recovery time defaults to 600s (adjustable via slider in **Settings → Circuit Breaker**, range 300-1800s).
-
----
-
-## 🏗️ Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Desktop | Tauri v2 (Rust + Web) |
-| Backend | Rust + Axum + SQLite (WAL mode) |
-| Frontend | React 19 + TypeScript + Tailwind CSS v4 |
-| Protocol Adapters | 5 independent adapter modules, isolated from each other |
+- **模型测试历史** — 在 API 管理页面查看每个模型的测试历史记录
+- **自动测试调度** — 可配置定时自动测试所有模型（设置 → 自动测试）
+- **模型分组** — 自动分类模型（auto/code/fast/other），支持按组筛选
+- **渠道自动拉取** — 自动渠道无模型时尝试重新拉取，失败则清理
+- **手动解析添加** — 支持手动输入文本解析 API 密钥和模型名称
 
 ---
 
-## 📁 File Structure
+## 🏗️ 技术栈
+
+| 层级 | 技术 |
+|------|------|
+| 桌面框架 | Tauri v2（Rust + Web） |
+| 后端 | Rust + Axum + SQLite（WAL 模式） |
+| 前端 | React 19 + TypeScript + Tailwind CSS v4 |
+| 协议适配 | 5 种独立适配器模块，互不影响 |
+
+---
+
+## 📁 文件结构
 
 ```
-api-switch.exe          # Main program (portable)
-api-switch.db           # Database (auto-created on first run)
+my-api-switch.exe          # 主程序（绿色便携版）
+api-switch.db              # 数据库（首次运行自动创建）
 ```
 
-All data is stored alongside the executable. Delete both files to completely remove.
+所有数据存储在程序同目录下。删除这两个文件即可完全卸载。
 
 ---
 
@@ -137,4 +116,10 @@ All data is stored alongside the executable. Delete both files to completely rem
 
 ## ⭐ Star
 
-If you find it useful, consider giving it a Star on [GitHub](https://github.com/wang1970/API-Switch)!
+如果觉得有用，欢迎在 [GitHub](https://github.com/okuc/API-Switch) 上点个 Star！
+
+---
+
+## 🙏 致谢
+
+本软件基于 [wang1970/API-Switch](https://github.com/wang1970/API-Switch) 开源项目进行二次开发，感谢原作者的无私分享。

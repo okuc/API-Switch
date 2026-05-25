@@ -70,7 +70,7 @@ function MainApp({ onLogout }: { onLogout?: () => void }) {
   useEffect(() => {
     if (!isDesktop) return;
     import("@tauri-apps/api/app").then(({ getVersion }) => {
-      getVersion().then((v: string) => { document.title = `API-Switch - ${v}`; });
+      getVersion().then((v: string) => { document.title = `MY API Switch - ${v}`; });
     });
   }, [isDesktop]);
 

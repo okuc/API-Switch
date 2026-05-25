@@ -1,6 +1,6 @@
 // [CUSTOM] auto-test settings fields added to AppSettings and DEFAULT_SETTINGS
 // ============================================================
-// API Switch - Type Definitions
+// MY API Switch - Type Definitions
 // ============================================================
 
 // --- Sort Mode ---
@@ -268,7 +268,7 @@ export const DEFAULT_SETTINGS: VersionedAppSettings = {
   web_admin_username: "admin",
   web_admin_password: "admin",
   web_admin_port: 9099,
-  app_version: "0.6.17",
+  app_version: "1.0.0",
   // Auto-test defaults
   auto_test_enabled: false,
   auto_test_cron: "0 */6 * * *",

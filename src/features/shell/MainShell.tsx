@@ -75,7 +75,7 @@ export function MainShell({
           <div className="flex items-center gap-2 px-4 py-4">
             <Power className={cn('h-5 w-5', proxyStatus?.running ? 'text-green-500' : 'text-red-500')} />
             <span className="text-lg font-semibold">
-              {proxyStatus?.running ? `API Switch: ${proxyStatus.port}` : 'API Switch'}
+              {proxyStatus?.running ? `MY API Switch: ${proxyStatus.port}` : 'MY API Switch'}
             </span>
           </div>
 

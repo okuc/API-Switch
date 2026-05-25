@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-API Switch is a personal AI API management & forwarding hub built as a Tauri v2 desktop app. It manages multiple AI API providers (OpenAI, Anthropic, Google Gemini, Azure, Custom) through a single endpoint with automatic failover, circuit breaking, and model grouping.
+MY API Switch is a personal AI API management & forwarding hub built as a Tauri v2 desktop app. It manages multiple AI API providers (OpenAI, Anthropic, Google Gemini, Azure, Custom) through a single endpoint with automatic failover, circuit breaking, and model grouping.
 
-This is a **fork** — new custom features are developed on the `custom-base` branch following the fork workflow in `DEVELOPMENT_WORKFLOW.md`.
+This is a **fork** of the original [API Switch](https://github.com/wang1970/API-Switch) — new custom features are developed on the `custom-base` branch following the fork workflow in `DEVELOPMENT_WORKFLOW.md`.
 
 ## Dev Commands
 
