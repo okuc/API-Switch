@@ -23,7 +23,7 @@ type WebAuthViewState =
   | { state: "server_unreachable"; message: string }
   | { state: "expired"; message: string };
 
-const GUIDE_BASE = "https://github.com/wang1970/API-Switch/blob/master/";
+const GUIDE_BASE = "https://github.com/okuc/API-Switch/blob/master/";
 
 function MainApp({ onLogout }: { onLogout?: () => void }) {
   const { i18n } = useTranslation();
