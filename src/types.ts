@@ -268,7 +268,7 @@ export const DEFAULT_SETTINGS: VersionedAppSettings = {
   web_admin_username: "admin",
   web_admin_password: "admin",
   web_admin_port: 9099,
-  app_version: "0.6.9",
+  app_version: "0.6.17",
   // Auto-test defaults
   auto_test_enabled: false,
   auto_test_cron: "0 */6 * * *",
