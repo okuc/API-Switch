@@ -1,0 +1,47 @@
+﻿{
+  "id": "secure-feature-2026-05-21",
+  "title": "模型自动测试 & 分享导入工作流",
+  "status": "proposed",
+  "priority": "high",
+  "type": "feature",
+  "createdAt": "2026-05-21T10:00:00Z",
+  "createdBy": "user",
+  "estimatedEffort": "XL (约 20-25 个任务，跨 4 个 Wave)",
+  "targetBranch": "custom-base",
+  "description": "为项目构建一套完整的'自动测试 → 健康检测 → 自动清理/修复'的安全链路，同时提供 AI 驱动的模型分享导入能力。",
+  "requirements": [
+    {
+      "id": "req-1",
+      "description": "模型测试记录表（记录每次测试的成功/失败）",
+      "priority": "must"
+    },
+    {
+      "id": "req-2",
+      "description": "定时自动测试所有模型（类 cron 的间隔设定）",
+      "priority": "must"
+    },
+    {
+      "id": "req-3",
+      "description": "连续失败 N 天（可配置）→ 删除测试记录+模型；单日有成功 → 只删测试记录",
+      "priority": "must"
+    },
+    {
+      "id": "req-4",
+      "description": "渠道自动修复：无模型 → 重新拉取 → 拉取不到删渠道 → 拉到后测试",
+      "priority": "must"
+    },
+    {
+      "id": "req-5",
+      "description": "按参考文章提炼 3 分组（auto/code/fast）+ other",
+      "priority": "must"
+    },
+    {
+      "id": "req-6",
+      "description": "分享消息导入页：粘贴消息 → AI 解析 → 自动测试 → 添加到渠道和模型表",
+      "priority": "must"
+    }
+  ],
+  "dependencies": [],
+  "relatedChanges": [],
+  "tags": ["security", "automation", "monitoring", "import"]
+}

@@ -37,9 +37,9 @@
     "cooldownRemaining": "冷却中，剩余 {{time}}",
     "channel": "渠道",
     "model": "模型",
-"selectChannel": "选择渠道",
-"selectModel": "选择模型",
-"noEnabledChannels": "暂无启用的渠道",
+    "selectChannel": "选择渠道",
+    "selectModel": "选择模型",
+    "noEnabledChannels": "暂无启用的渠道",
     "modelPlaceholder": "输入模型名称，如 gpt-4o、claude-3.5-sonnet",
     "displayName": "显示名称",
     "displayNamePlaceholder": "留空则使用模型名称",
@@ -95,6 +95,19 @@
       "title": "测试对话",
       "placeholder": "输入消息开始测试...",
       "inputPlaceholder": "输入消息... (Enter 发送)"
+    },
+    "modelTest": {
+      "title": "模型测试历史",
+      "run": "立即测试",
+      "running": "测试中...",
+      "success": "成功",
+      "failed": "失败",
+      "latency": "耗时: {{ms}}ms",
+      "error": "错误: {{msg}}",
+      "date": "测试时间",
+      "status": "状态",
+      "duration": "耗时",
+      "noRecords": "暂无测试记录"
     },
     "created": "创建时间"
   },
@@ -442,7 +455,6 @@
       "themeSystem": "跟随系统",
       "defaultGroup": "默认分组",
       "defaultGroupDesc": "记住模型管理页面默认打开的分组，仅用于界面选择",
-
       "defaultSortMode": "默认排序方式",
       "defaultSortModeDesc": "模型管理页面的默认模型排序方式",
       "showConversationModel": "显示对话模型（实验）",
@@ -452,9 +464,21 @@
     "guide": {
       "title": "使用指南",
       "link": "查看使用指南与常见配置"
+    },
+    "autoTest": {
+      "title": "自动测试",
+      "enabled": "启用自动测试",
+      "enabledDesc": "按计划自动测试所有模型，并自动禁用失败模型",
+      "cron": "测试计划（Cron）",
+      "cronDesc": "测试计划的 Cron 表达式（例如 0 */6 * * * = 每6小时）",
+      "failureDays": "失败阈值（天）",
+      "failureDaysDesc": "连续失败达到此天数后自动禁用模型",
+      "running": "调度器运行中",
+      "start": "启动调度器",
+      "stop": "停止调度器"
     }
   },
-"common": {
+  "common": {
     "save": "保存",
     "cancel": "取消",
     "confirm": "确认",

@@ -1,3 +1,4 @@
+// [CUSTOM] model_test_records table and auto_test config defaults added
 use crate::error::AppError;
 use rusqlite::Connection;
 
@@ -92,9 +93,28 @@ pub fn create_tables(conn: &Connection) -> Result<(), AppError> {
     )
     .map_err(|e| AppError::Database(e.to_string()))?;
 
+    // 5. Model Test Records
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS model_test_records (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            entry_id TEXT NOT NULL,
+            channel_id TEXT NOT NULL,
+            model TEXT NOT NULL,
+            group_name TEXT NOT NULL DEFAULT '',
+            success INTEGER NOT NULL,
+            latency_ms INTEGER DEFAULT 0,
+            error_message TEXT DEFAULT '',
+            test_date TEXT NOT NULL,
+            created_at INTEGER NOT NULL
+        )",
+        [],
+    )
+    .map_err(|e| AppError::Database(e.to_string()))?;
+
     ensure_api_entry_columns(conn)?;
     ensure_usage_log_columns(conn)?;
     ensure_channel_columns(conn)?;
+    ensure_model_test_records_columns(conn)?;
 
     // Indexes
     conn.execute(
@@ -121,6 +141,13 @@ pub fn create_tables(conn: &Connection) -> Result<(), AppError> {
     )
     .map_err(|e| AppError::Database(e.to_string()))?;
 
+    // Index for model_test_records
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_mtr_entry_date ON model_test_records(entry_id, test_date)",
+        [],
+    )
+    .map_err(|e| AppError::Database(e.to_string()))?;
+
     conn.execute(
         "CREATE TABLE IF NOT EXISTS audit_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -142,31 +169,34 @@ pub fn create_tables(conn: &Connection) -> Result<(), AppError> {
     )
     .map_err(|e| AppError::Database(e.to_string()))?;
 
-    // Insert default config values
-    let defaults = [
-        ("proxy_enabled", "1"),
-        ("listen_port", "9090"),
-        ("access_key_required", "0"),
-        ("circuit_failure_threshold", "5"),
-        ("proxy_connect_timeout_secs", "30"),
-        ("circuit_recovery_secs", "300"),
-        ("circuit_disable_codes", "401,403,410"),
-        ("circuit_retry_codes", "100-199,300-399,401-407,409-499,500-503,505-523,525-599"),
-        ("disable_keywords", "Your credit balance is too low\nThis organization has been disabled.\nYou exceeded your current quota\nPermission denied\nThe security token included in the request is invalid\nOperation not allowed\nYour account is not authorized"),
-        ("locale", "zh"),
-        ("theme", "light"),
-        ("show_guide", "1"),
-        ("autostart", "0"),
-        ("start_minimized", "0"),
-        ("default_sort_mode", "custom"),
-        ("active_group", "auto"),
-        ("web_admin_enabled", "1"),
-("web_admin_username", "admin"),
-("web_admin_password", "admin"),
-        ("web_admin_port", "9090"),
-        ("show_conversation_model", "0"),
-        ("app_version", "0.6.9"),
-    ];
+     // Insert default config values
+     let defaults = [
+         ("proxy_enabled", "1"),
+         ("listen_port", "9090"),
+         ("access_key_required", "0"),
+         ("circuit_failure_threshold", "5"),
+         ("proxy_connect_timeout_secs", "30"),
+         ("circuit_recovery_secs", "300"),
+         ("circuit_disable_codes", "401,403,410"),
+         ("circuit_retry_codes", "100-199,300-399,401-407,409-499,500-503,505-523,525-599"),
+         ("disable_keywords", "Your credit balance is too low\nThis organization has been disabled.\nYou exceeded your current quota\nPermission denied\nThe security token included in the request is invalid\nOperation not allowed\nYour account is not authorized"),
+         ("locale", "zh"),
+         ("theme", "light"),
+         ("show_guide", "1"),
+         ("autostart", "0"),
+         ("start_minimized", "0"),
+         ("default_sort_mode", "custom"),
+         ("active_group", "auto"),
+         ("web_admin_enabled", "1"),
+ ("web_admin_username", "admin"),
+ ("web_admin_password", "admin"),
+         ("web_admin_port", "9090"),
+         ("show_conversation_model", "0"),
+         ("app_version", "0.6.9"),
+         ("auto_test_enabled", "0"),
+         ("auto_test_cron", "0 */6 * * *"),
+         ("auto_test_failure_days", "3"),
+     ];
 
     for (key, value) in defaults {
         conn.execute(
@@ -233,6 +263,12 @@ fn ensure_usage_log_columns(conn: &Connection) -> Result<(), AppError> {
     ensure_column(conn, "usage_logs", "request_id", "TEXT DEFAULT ''")?;
     ensure_column(conn, "usage_logs", "log_group", "TEXT DEFAULT ''")?;
     ensure_column(conn, "usage_logs", "other", "TEXT DEFAULT ''")?;
+    Ok(())
+}
+
+fn ensure_model_test_records_columns(conn: &Connection) -> Result<(), AppError> {
+    ensure_column(conn, "model_test_records", "latency_ms", "INTEGER DEFAULT 0")?;
+    ensure_column(conn, "model_test_records", "error_message", "TEXT DEFAULT ''")?;
     Ok(())
 }
 

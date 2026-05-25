@@ -1,6 +1,15 @@
+// [CUSTOM] auto-test config fields added (auto_test_enabled, auto_test_cron, auto_test_failure_days)
 use crate::database::{lock_conn, Database};
 use crate::error::AppError;
 use serde::{Deserialize, Serialize};
+
+/// AutoTestConfig - helper struct for auto-test settings
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct AutoTestConfig {
+    pub enabled: bool,
+    pub cron: String,
+    pub failure_days: i32,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -27,6 +36,9 @@ pub struct AppSettings {
     pub web_admin_port: i32,
     pub show_conversation_model: bool,
     pub app_version: String,
+    pub auto_test_enabled: bool,
+    pub auto_test_cron: String,
+    pub auto_test_failure_days: i64,
     #[serde(skip_serializing, skip_deserializing, default)]
     pub updated_at: i64,
 }
@@ -56,8 +68,11 @@ impl Default for AppSettings {
             app_version: "0.6.9".to_string(),
             locale: String::new(),
             theme: String::new(),
+            auto_test_enabled: false,
+            auto_test_cron: "0 */6 * * *".to_string(),
+            auto_test_failure_days: 3,
             updated_at: 0,
-            }
+        }
     }
 }
 
@@ -141,6 +156,15 @@ impl Database {
         if let Some(v) = kv.get("app_version") {
             settings.app_version = v.clone();
         }
+        if let Some(v) = kv.get("auto_test_enabled") {
+            settings.auto_test_enabled = v == "1";
+        }
+        if let Some(v) = kv.get("auto_test_cron") {
+            settings.auto_test_cron = v.clone();
+        }
+        if let Some(v) = kv.get("auto_test_failure_days") {
+            settings.auto_test_failure_days = v.parse().unwrap_or(3);
+        }
         if let Some(v) = kv.get("updated_at") {
             settings.updated_at = v.parse().unwrap_or(0);
         }
@@ -207,6 +231,9 @@ impl Database {
                 },
             ),
             ("app_version", &updates.app_version),
+            ("auto_test_enabled", if updates.auto_test_enabled { "1" } else { "0" }),
+            ("auto_test_cron", &updates.auto_test_cron),
+            ("auto_test_failure_days", &updates.auto_test_failure_days.to_string()),
             ("updated_at", &updated_at.to_string()),
         ];
 
@@ -239,6 +266,27 @@ impl Database {
             "INSERT OR REPLACE INTO config (key, value) VALUES (?1, ?2)",
             rusqlite::params![key, value],
         )?;
+        Ok(())
+    }
+
+    /// Get auto-test configuration with defaults for missing keys.
+    pub fn get_auto_test_config(&self) -> Result<AutoTestConfig, AppError> {
+        let enabled = self.get_config_value("auto_test_enabled")?
+            .map(|v| v == "1")
+            .unwrap_or(false);
+        let cron = self.get_config_value("auto_test_cron")?
+            .unwrap_or_else(|| "0 */6 * * *".to_string());
+        let failure_days: i32 = self.get_config_value("auto_test_failure_days")?
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(3);
+        Ok(AutoTestConfig { enabled, cron, failure_days })
+    }
+
+    /// Update auto-test configuration.
+    pub fn update_auto_test_config(&self, config: &AutoTestConfig) -> Result<(), AppError> {
+        self.set_config_value("auto_test_enabled", if config.enabled { "1" } else { "0" })?;
+        self.set_config_value("auto_test_cron", &config.cron)?;
+        self.set_config_value("auto_test_failure_days", &config.failure_days.to_string())?;
         Ok(())
     }
 }

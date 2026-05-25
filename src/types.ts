@@ -1,3 +1,4 @@
+// [CUSTOM] auto-test settings fields added to AppSettings and DEFAULT_SETTINGS
 // ============================================================
 // API Switch - Type Definitions
 // ============================================================
@@ -235,6 +236,10 @@ export interface AppSettings {
   web_admin_password: string;
   web_admin_port: number;
   app_version: string;
+  // Auto-test settings
+  auto_test_enabled: boolean;
+  auto_test_cron: string;
+  auto_test_failure_days: number;
 }
 
 export interface VersionedAppSettings extends AppSettings {
@@ -264,6 +269,10 @@ export const DEFAULT_SETTINGS: VersionedAppSettings = {
   web_admin_password: "admin",
   web_admin_port: 9099,
   app_version: "0.6.9",
+  // Auto-test defaults
+  auto_test_enabled: false,
+  auto_test_cron: "0 */6 * * *",
+  auto_test_failure_days: 3,
   _version: 0,
 };
 
@@ -315,6 +324,20 @@ export interface TestChatResponse {
 }
 
 // --- Translation Relay ---
+
+// [CUSTOM] Model Test Record
+export interface ModelTestRecord {
+  id: number;
+  entry_id: string;
+  channel_id: string;
+  model: string;
+  group_name: string;
+  success: boolean;
+  latency_ms: number;
+  error_message: string;
+  test_date: string;
+  created_at: number;
+}
 
 /**
  * Request payload for translation relay.
